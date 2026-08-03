@@ -1,0 +1,54 @@
+name: Deploy PharmaLife Site
+
+on:
+  push:
+    branches:
+      - main
+
+# Permissões necessárias para o GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+
+# Evita execuções duplicadas
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+
+jobs:
+
+  deploy:
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    runs-on: ubuntu-latest
+
+
+    steps:
+
+      # Baixa o código do repositório
+      - name: Checkout
+        uses: actions/checkout@v4
+
+
+      # Configura o GitHub Pages
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+
+      # Envia os arquivos do site
+      - name: Upload Site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+
+      # Publica o site
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
